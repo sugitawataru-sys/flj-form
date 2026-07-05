@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情報入力フォーム</title>
+  <script src="https://static.line-scdn.net/liff/edge/versions/2.22.3/sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      margin: 0;
+      padding: 24px 20px;
+      background: #f2f2f2;
+      color: #333;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    h2 {
+      color: #06C755;
+      text-align: center;
+      margin: 0 0 24px;
+      font-size: 22px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 7px;
+      color: #444;
+    }
+    .required { color: #ff3333; }
+    input, select {
+      width: 100%;
+      padding: 13px 12px;
+      font-size: 16px;
+      border: 1px solid #d9d9d9;
+      border-radius: 10px;
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #06C755;
+      box-shadow: 0 0 0 3px rgba(6,199,85,0.12);
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 999px;
+      background: #06C755;
+      color: #fff;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .note {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.6;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .message {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .message.success {
+      display: block;
+      background: #e9f9ef;
+      color: #137a39;
+    }
+    .message.error {
+      display: block;
+      background: #fff0f0;
+      color: #c62828;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 情報入力フォーム</h2>
+
+    <form id="entryForm" class="card">
+      <div class="form-group">
+        <label for="name">お名前 <span class="required">*</span></label>
+        <input type="text" id="name" name="name" placeholder="山田 太郎" required />
+      </div>
+
+      <div class="form-group">
+        <label for="age">年齢 <span class="required">*</span></label>
+        <input type="number" id="age" name="age" placeholder="25" min="18" max="65" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">電話番号 <span class="required">*</span></label>
+        <input type="tel" id="phone" name="phone" placeholder="09012345678" required />
+      </div>
+
+      <div class="form-group">
+        <label for="email">メールアドレス <span class="required">*</span></label>
+        <input type="email" id="email" name="email" placeholder="sample@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="location">希望勤務地 <span class="required">*</span></label>
+        <select id="location" name="location" required>
+          <option value="">選択してください</option>
+          <option value="東京">東京</option>
+          <option value="神奈川">神奈川</option>
+          <option value="千葉">千葉</option>
+          <option value="埼玉">埼玉</option>
+          <option value="大阪">大阪</option>
+          <option value="京都">京都</option>
+          <option value="兵庫">兵庫</option>
+          <option value="名古屋">名古屋</option>
+          <option value="福岡">福岡</option>
+          <option value="仙台">仙台</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="timing">転職希望時期 <span class="required">*</span></label>
+        <select id="timing" name="timing" required>
+          <option value="">選択してください</option>
+          <option value="1ヶ月以内">1ヶ月以内</option>
+          <option value="3ヶ月以内">3ヶ月以内</option>
+          <option value="6ヶ月以内">6ヶ月以内</option>
+          <option value="1年以内">1年以内</option>
+          <option value="未定">未定</option>
+        </select>
+      </div>
+
+      <button type="submit" id="submitBtn">送信する</button>
+      <div id="message" class="message"></div>
+      <p class="note">入力内容をご確認のうえ、送信してください。</p>
+    </form>
+  </div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyA0zki2Qy0kI_xkDpbC_8KKFIN_ZeoJ8nldlbRMdxAxwJ2l1MKzVGNHIQNwMwDDmACbg/exec';
+    const LIFF_ID = '2010532360-v6DRHmOU';
+
+    let lineUserId = '';
+
+    liff.init({ liffId: LIFF_ID })
+      .then(() => {
+        if (!liff.isLoggedIn()) {
+          liff.login();
+        } else {
+          liff.getProfile().then(p => { lineUserId = p.userId; });
+        }
+      })
+      .catch(err => console.error('LIFF init failed', err));
+
+    const form = document.getElementById('entryForm');
+    const message = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送信中...';
+
+      const name     = document.getElementById('name').value.trim();
+      const age      = document.getElementById('age').value.trim();
+      const phone    = document.getElementById('phone').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const location = document.getElementById('location').value;
+      const timing   = document.getElementById('timing').value;
+
+      try {
+        await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ name, age, phone, email, location, timing, lineUserId })
+        });
+        message.className = 'message success';
+        message.textContent = '送信が完了しました。ありがとうございます。';
+        form.reset();
+      } catch (e) {
+        message.className = 'message error';
+        message.textContent = '送信に失敗しました。もう一度お試しください。';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '送信する';
+      }
+    });
+  </script>
+</body>
+</html>
